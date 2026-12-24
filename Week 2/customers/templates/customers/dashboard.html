@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard | ServiceHub{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <div class="sh-section-eyebrow">Customer Portal</div>
+            <h1 class="h2 fw-bold mb-1">Welcome, {{ user.first_name|default:user.username }}!</h1>
+            <p class="text-secondary small mb-0">Manage your account details, browse services, and track your bookings.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'service_list' %}" class="btn btn-sh-primary btn-sm px-3">
+                <i class="bi bi-plus-circle me-1"></i>Book a Service
+            </a>
+            <a href="{% url 'profile_edit' %}" class="btn btn-sh-outline btn-sm px-3">
+                <i class="bi bi-pencil-square me-1"></i>Edit Profile
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="sh-feature-card text-center">
+                    <div class="h2 fw-bold text-primary mb-0">{{ total_bookings }}</div>
+                    <div class="small text-secondary fw-semibold">Total Bookings</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="sh-feature-card text-center">
+                    <div class="h2 fw-bold text-warning mb-0">{{ active_bookings }}</div>
+                    <div class="small text-secondary fw-semibold">Active Bookings</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="sh-feature-card text-center">
+                    <div class="h2 fw-bold text-success mb-0">{{ completed_bookings }}</div>
+                    <div class="small text-secondary fw-semibold">Completed</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="sh-feature-card text-center">
+                    <div class="h2 fw-bold text-primary mb-0">{{ total_payments }}</div>
+                    <div class="small text-secondary fw-semibold">Payment Records</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="sh-feature-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="sh-icon-box mb-0"><i class="bi bi-person-circle"></i></div>
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h5>
+                            <div class="text-muted small">@{{ user.username }}</div>
+                        </div>
+                    </div>
+                    <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-4">
+                        <li><i class="bi bi-envelope me-2 text-primary"></i>{{ user.email|default:"Not provided" }}</li>
+                        <li><i class="bi bi-telephone me-2 text-primary"></i>{{ profile.phone|default:"Not added yet" }}</li>
+                        <li><i class="bi bi-geo-alt me-2 text-primary"></i>{{ profile.city|default:"City not added yet" }}</li>
+                    </ul>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'profile' %}" class="btn btn-sh-outline btn-sm">View Full Profile</a>
+                        <a href="{% url 'payment_history' %}" class="btn btn-sh-outline btn-sm">Payment History</a>
+                        <a href="{% url 'contact' %}" class="btn btn-sh-outline btn-sm">Contact Support</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="sh-pricing-card">
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Recent Bookings</h5>
+                        <a href="{% url 'my_bookings' %}" class="small fw-semibold text-decoration-none">View all &rarr;</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Service</th>
+                                    <th>Appointment</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td><a href="{% url 'booking_detail' booking.pk %}" class="fw-bold text-decoration-none">{{ booking.booking_reference }}</a></td>
+                                    <td class="fw-semibold">{{ booking.service.name }}</td>
+                                    <td class="text-nowrap">{{ booking.appointment_date|date:"d M Y" }} &bull; {{ booking.appointment_time }}</td>
+                                    <td class="fw-bold">&#8377;{{ booking.service_price|floatformat:2 }}</td>
+                                    <td>
+                                        <span class="badge {% if booking.status == 'Completed' %}text-bg-success{% elif booking.status == 'Cancelled' %}text-bg-danger{% elif booking.status == 'Confirmed' or booking.status == 'In Progress' %}text-bg-primary{% else %}text-bg-warning{% endif %}">{{ booking.status }}</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        No bookings yet.
+                                        <a href="{% url 'service_list' %}" class="fw-semibold text-decoration-none">Book your first service &rarr;</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

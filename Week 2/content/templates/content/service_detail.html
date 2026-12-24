@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load service_extras %}
+
+{% block title %}{{ service.name }} | ServiceHub{% endblock %}
+
+{% block content %}
+
+<section class="sh-page-header py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'service_list' %}" class="text-decoration-none">Services</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ service.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-6">
+                <div class="sh-detail-media">
+                    {% if service.image %}
+                        <img src="{{ service.image.url }}" alt="{{ service.name }}">
+                    {% else %}
+                        <div class="sh-service-placeholder py-5">
+                            <i class="bi {{ service.name|service_icon }}" style="font-size: 4.5rem;"></i>
+                            <span class="small fw-semibold text-secondary">{{ service.name }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="mb-2">
+                    {% if service.is_available %}
+                        <span class="badge text-bg-success rounded-pill px-3 py-2">
+                            <i class="bi bi-check-circle me-1"></i>Available for Booking
+                        </span>
+                    {% else %}
+                        <span class="badge text-bg-secondary rounded-pill px-3 py-2">
+                            <i class="bi bi-pause-circle me-1"></i>Currently Unavailable
+                        </span>
+                    {% endif %}
+                </div>
+
+                <h1 class="fw-bold sh-section-title mb-3">{{ service.name }}</h1>
+
+                <div class="p-3 rounded-3 bg-light border mb-4 d-inline-block">
+                    <div class="small text-muted">Starting Price</div>
+                    <div class="fs-2 fw-bold text-primary">&#8377;{{ service.price|floatformat:2 }}</div>
+                </div>
+
+                <h6 class="fw-bold text-uppercase small text-muted mb-2">Service Description</h6>
+                <p class="text-secondary mb-4">{{ service.description }}</p>
+
+                <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-4">
+                    <li><i class="bi bi-check2-circle text-success me-2"></i>Transparent starting rate captured at booking time</li>
+                    <li><i class="bi bi-check2-circle text-success me-2"></i>Flexible appointment date and time selection</li>
+                    <li><i class="bi bi-check2-circle text-success me-2"></i>Trackable status updates inside your account</li>
+                </ul>
+
+                {% if service.is_available %}
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'book_service' service.pk %}" class="btn btn-sh-primary btn-lg px-4">
+                            <i class="bi bi-calendar2-check me-2"></i>Book This Service
+                        </a>
+                        <a href="{% url 'pricing' %}" class="btn btn-sh-outline btn-lg px-4">
+                            Compare Pricing
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning mb-0">
+                        <i class="bi bi-exclamation-triangle me-1"></i>This service is currently paused and cannot accept new bookings right now.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if related_services %}
+<section class="sh-section sh-section-soft">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold mb-0">Other Available Services</h3>
+            <a href="{% url 'service_list' %}" class="btn btn-sh-outline btn-sm px-3">View All</a>
+        </div>
+        <div class="row g-4">
+            {% for item in related_services %}
+                {% include 'includes/service_card.html' with service=item %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

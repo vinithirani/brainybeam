@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ mode }} Service | ServiceHub Admin{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h1 class="h2 fw-bold mb-0">{{ mode }} Service</h1>
+        <a href="{% url 'manage_services' %}" class="btn btn-sh-outline btn-sm px-3">Back to Services</a>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        {% include 'dashboard/_nav.html' %}
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="{{ form.name.id_for_label }}">Service Name *</label>
+                            {{ form.name }}
+                            {% for error in form.name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="{{ form.description.id_for_label }}">Description *</label>
+                            {{ form.description }}
+                            {% for error in form.description.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.price.id_for_label }}">Price (&#8377;) *</label>
+                                {{ form.price }}
+                                {% for error in form.price.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.image.id_for_label }}">Service Image (optional, max 5 MB)</label>
+                                {{ form.image }}
+                                {% for error in form.image.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+                        <div class="form-check mb-4">
+                            {{ form.is_available }}
+                            <label class="form-check-label small fw-semibold" for="{{ form.is_available.id_for_label }}">Available for customer bookings</label>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-sh-primary px-4">Save Service</button>
+                            <a href="{% url 'manage_services' %}" class="btn btn-sh-outline px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

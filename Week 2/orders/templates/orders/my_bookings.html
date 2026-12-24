@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings | ServiceHub{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <div class="sh-section-eyebrow">Booking History</div>
+            <h1 class="h2 fw-bold mb-0">My Bookings</h1>
+        </div>
+        <a href="{% url 'service_list' %}" class="btn btn-sh-primary btn-sm px-3">
+            <i class="bi bi-plus-circle me-1"></i>Book New Service
+        </a>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="{% url 'my_bookings' %}" class="btn btn-sm {% if not status_filter %}btn-sh-primary{% else %}btn-sh-outline{% endif %}">All</a>
+            {% for code, label in status_choices %}
+                <a href="{% url 'my_bookings' %}?status={{ code|urlencode }}" class="btn btn-sm {% if status_filter == code %}btn-sh-primary{% else %}btn-sh-outline{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="sh-pricing-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Service</th>
+                            <th>Appointment</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td class="fw-bold text-primary text-nowrap">{{ booking.booking_reference }}</td>
+                            <td class="fw-semibold">{{ booking.service.name }}</td>
+                            <td class="small text-nowrap">
+                                {{ booking.appointment_date|date:"d M Y" }}<br>
+                                <span class="text-muted">{{ booking.get_appointment_time_display }}</span>
+                            </td>
+                            <td class="fw-bold text-nowrap">&#8377;{{ booking.service_price|floatformat:2 }}</td>
+                            <td>
+                                {% if booking.status == 'Completed' %}
+                                    <span class="badge text-bg-success">{{ booking.status }}</span>
+                                {% elif booking.status == 'Cancelled' %}
+                                    <span class="badge text-bg-danger">{{ booking.status }}</span>
+                                {% elif booking.status == 'Confirmed' or booking.status == 'In Progress' %}
+                                    <span class="badge text-bg-primary">{{ booking.status }}</span>
+                                {% else %}
+                                    <span class="badge text-bg-warning">{{ booking.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'booking_detail' booking.pk %}" class="btn btn-sh-outline btn-sm px-3">Details</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                No bookings found{% if status_filter %} with status "{{ status_filter }}"{% endif %}.
+                                <div class="mt-3">
+                                    <a href="{% url 'service_list' %}" class="btn btn-sh-primary btn-sm px-4">Browse Services</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

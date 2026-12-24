@@ -1,0 +1,23 @@
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'admin_dashboard' %}btn-sh-primary{% else %}btn-sh-outline{% endif %}">
+        <i class="bi bi-speedometer2 me-1"></i>Overview
+    </a>
+    <a href="{% url 'manage_services' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'manage_services' or request.resolver_match.url_name == 'service_create' or request.resolver_match.url_name == 'service_edit' %}btn-sh-primary{% else %}btn-sh-outline{% endif %}">
+        <i class="bi bi-grid me-1"></i>Services
+    </a>
+    <a href="{% url 'manage_bookings' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'manage_bookings' or request.resolver_match.url_name == 'booking_manage_detail' %}btn-sh-primary{% else %}btn-sh-outline{% endif %}">
+        <i class="bi bi-calendar2-check me-1"></i>Bookings
+    </a>
+    <a href="{% url 'manage_customers' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'manage_customers' %}btn-sh-primary{% else %}btn-sh-outline{% endif %}">
+        <i class="bi bi-people me-1"></i>Customers
+    </a>
+    <a href="{% url 'manage_payments' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'manage_payments' or request.resolver_match.url_name == 'payment_update' %}btn-sh-primary{% else %}btn-sh-outline{% endif %}">
+        <i class="bi bi-credit-card me-1"></i>Payments
+    </a>
+    <a href="{% url 'manage_enquiries' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'manage_enquiries' %}btn-sh-primary{% else %}btn-sh-outline{% endif %}">
+        <i class="bi bi-envelope me-1"></i>Enquiries
+    </a>
+    <a href="/admin/" class="btn btn-sm btn-outline-secondary ms-md-auto">
+        <i class="bi bi-gear me-1"></i>Django Admin
+    </a>
+</div>

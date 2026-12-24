@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | ServiceHub{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container">
+        <div class="sh-section-eyebrow">Staff Administration</div>
+        <h1 class="h2 fw-bold mb-1">ServiceHub Admin Dashboard</h1>
+        <p class="text-secondary small mb-0">Live database-backed overview of customers, services, bookings, payments, and enquiries.</p>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        {% include 'dashboard/_nav.html' %}
+
+        <!-- Stat Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-3">
+                <div class="sh-feature-card">
+                    <div class="small text-muted fw-semibold">Total Customers</div>
+                    <div class="display-6 fw-bold text-primary mt-1">{{ total_customers }}</div>
+                    <a href="{% url 'manage_customers' %}" class="small text-decoration-none">View customers &rarr;</a>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="sh-feature-card">
+                    <div class="small text-muted fw-semibold">Services (Active / Total)</div>
+                    <div class="display-6 fw-bold text-primary mt-1">{{ active_services }} / {{ total_services }}</div>
+                    <a href="{% url 'manage_services' %}" class="small text-decoration-none">Manage services &rarr;</a>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="sh-feature-card">
+                    <div class="small text-muted fw-semibold">Total Bookings</div>
+                    <div class="display-6 fw-bold text-primary mt-1">{{ total_bookings }}</div>
+                    <div class="small text-muted">
+                        {{ pending_bookings }} pending &bull; {{ confirmed_bookings }} confirmed &bull; {{ completed_bookings }} done &bull; {{ cancelled_bookings }} cancelled
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="sh-feature-card">
+                    <div class="small text-muted fw-semibold">Verified Payments</div>
+                    <div class="h2 fw-bold text-success mt-2 mb-1">&#8377;{{ paid_total|floatformat:2 }}</div>
+                    <div class="small text-muted">
+                        {{ paid_count }} paid &bull; {{ pending_pay_count }} pending &bull; {{ failed_pay_count }} failed
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="sh-pricing-card">
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Recent Bookings</h5>
+                        <a href="{% url 'manage_bookings' %}" class="small fw-semibold text-decoration-none">View all &rarr;</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Customer</th>
+                                    <th>Service</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td><a href="{% url 'booking_manage_detail' booking.pk %}" class="fw-bold text-decoration-none">{{ booking.booking_reference }}</a></td>
+                                    <td>{{ booking.customer.username|default:"Deleted User" }}</td>
+                                    <td>{{ booking.service.name }}</td>
+                                    <td>{{ booking.appointment_date|date:"d M Y" }}</td>
+                                    <td><span class="badge {% if booking.status == 'Completed' %}text-bg-success{% elif booking.status == 'Cancelled' %}text-bg-danger{% elif booking.status == 'Confirmed' or booking.status == 'In Progress' %}text-bg-primary{% else %}text-bg-warning{% endif %}">{{ booking.status }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center text-muted py-4">No bookings yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="sh-pricing-card">
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Enquiries <span class="badge text-bg-warning ms-1">{{ open_enquiries }} open / {{ total_enquiries }} total</span></h5>
+                        <a href="{% url 'manage_enquiries' %}" class="small fw-semibold text-decoration-none">All &rarr;</a>
+                    </div>
+                    <div class="list-group list-group-flush small">
+                        {% for enquiry in recent_enquiries %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-bold">{{ enquiry.name }}</span>
+                                    <span class="badge text-bg-light border text-secondary">{{ enquiry.status }}</span>
+                                </div>
+                                <div class="text-secondary text-truncate">{{ enquiry.subject }}</div>
+                            </div>
+                        {% empty %}
+                            <div class="list-group-item text-center text-muted py-4">No enquiries yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

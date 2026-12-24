@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load service_extras %}
+
+{% block title %}Book {{ service.name }} | ServiceHub{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2 small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'service_list' %}" class="text-decoration-none">Services</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'service_detail' service.pk %}" class="text-decoration-none">{{ service.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Book</li>
+            </ol>
+        </nav>
+        <h1 class="h2 fw-bold mb-0">Book {{ service.name }}</h1>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
+                    <h4 class="fw-bold mb-1">Appointment Details</h4>
+                    <p class="text-secondary small mb-4">Choose a preferred date and time slot. Your current service rate is locked onto your booking.</p>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger small">
+                                {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.appointment_date.id_for_label }}">Appointment Date *</label>
+                                {{ form.appointment_date }}
+                                {% for error in form.appointment_date.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.appointment_time.id_for_label }}">Time Slot *</label>
+                                {{ form.appointment_time }}
+                                {% for error in form.appointment_time.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.contact_number.id_for_label }}">Contact Number *</label>
+                                {{ form.contact_number }}
+                                {% for error in form.contact_number.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.payment_method.id_for_label }}">Preferred Payment Method *</label>
+                                {{ form.payment_method }}
+                                <div class="form-text small">{{ form.payment_method.help_text }}</div>
+                                {% for error in form.payment_method.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="{{ form.address.id_for_label }}">Service Address *</label>
+                                {{ form.address }}
+                                {% for error in form.address.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="{{ form.instructions.id_for_label }}">Special Instructions</label>
+                                {{ form.instructions }}
+                                {% for error in form.instructions.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-sh-primary btn-lg px-4">
+                                <i class="bi bi-check2-circle me-2"></i>Confirm Booking
+                            </button>
+                            <a href="{% url 'service_detail' service.pk %}" class="btn btn-sh-outline btn-lg px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="sh-feature-card sticky-top" style="top: 90px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="sh-hero-mini-icon"><i class="bi {{ service.name|service_icon }}"></i></span>
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ service.name }}</h5>
+                            <span class="badge text-bg-success rounded-pill">Available</span>
+                        </div>
+                    </div>
+                    <p class="text-secondary small mb-4">{{ service.description }}</p>
+
+                    <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center mb-3">
+                        <span class="small fw-semibold text-secondary">Locked Rate</span>
+                        <span class="fs-4 fw-bold text-primary">&#8377;{{ service.price|floatformat:2 }}</span>
+                    </div>
+
+                    <div class="small text-muted">
+                        <i class="bi bi-qr-code-scan me-1 text-primary"></i>
+                        Choose <strong>UPI QR Code</strong> to scan &amp; pay right away, or <strong>Cash on Service</strong> to pay after completion.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Payment | ServiceHub Admin{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <div class="sh-section-eyebrow">Admin Dashboard</div>
+            <h1 class="h2 fw-bold mb-0">{{ payment.transaction_reference }}</h1>
+        </div>
+        <a href="{% url 'manage_payments' %}" class="btn btn-sh-outline btn-sm px-3">Back to Payments</a>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        {% include 'dashboard/_nav.html' %}
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="bg-white border rounded-4 shadow-sm p-4">
+                    <h5 class="fw-bold mb-3">Payment Details</h5>
+                    <dl class="row small mb-0 g-2">
+                        <dt class="col-5 text-muted">Customer</dt>
+                        <dd class="col-7 fw-semibold mb-0">{{ payment.customer.username|default:"Deleted User" }}</dd>
+
+                        <dt class="col-5 text-muted">Booking</dt>
+                        <dd class="col-7 fw-semibold mb-0">{{ payment.booking.booking_reference }} ({{ payment.booking.service.name }})</dd>
+
+                        <dt class="col-5 text-muted">Amount</dt>
+                        <dd class="col-7 fw-bold text-primary mb-0">&#8377;{{ payment.amount|floatformat:2 }} {{ payment.currency }}</dd>
+
+                        <dt class="col-5 text-muted">Method</dt>
+                        <dd class="col-7 fw-semibold mb-0">{{ payment.payment_method }}</dd>
+
+                        <dt class="col-5 text-muted">Current Status</dt>
+                        <dd class="col-7 mb-0">
+                            <span class="badge {% if payment.status == 'Paid' %}text-bg-success{% elif payment.status == 'Processing' %}text-bg-info{% elif payment.status == 'Failed' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ payment.status }}</span>
+                        </dd>
+
+                        <dt class="col-5 text-muted">Created</dt>
+                        <dd class="col-7 mb-0">{{ payment.payment_date|date:"d M Y, h:i A" }}</dd>
+
+                        <dt class="col-5 text-muted">Updated</dt>
+                        <dd class="col-7 mb-0">{{ payment.updated_at|date:"d M Y, h:i A" }}</dd>
+
+                        <dt class="col-5 text-muted">Customer Note / UTR</dt>
+                        <dd class="col-7 text-break mb-0">{{ payment.notes|default:"—" }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="bg-white border rounded-4 shadow-sm p-4">
+                    <h5 class="fw-bold mb-3">Verify &amp; Update Status</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        {% if form.errors %}
+                            <div class="alert alert-danger small">
+                                {% for field, errs in form.errors.items %}
+                                    {% for err in errs %}<div>{{ err }}</div>{% endfor %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="{{ form.status.id_for_label }}">Payment Status</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="{{ form.notes.id_for_label }}">Verification Note (UTR / Cash Receipt)</label>
+                            {{ form.notes }}
+                        </div>
+                        <div class="alert alert-light border small text-secondary mb-3">
+                            Only mark a payment <strong>Paid</strong> after verifying the actual UPI bank transfer or confirming cash was received.
+                        </div>
+                        <button type="submit" class="btn btn-sh-primary px-4">Save Status</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

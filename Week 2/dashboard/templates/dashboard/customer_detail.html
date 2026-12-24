@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ customer.username }} | ServiceHub Admin{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <div class="sh-section-eyebrow">Admin Dashboard</div>
+            <h1 class="h2 fw-bold mb-0">Customer: {{ customer.username }}</h1>
+        </div>
+        <a href="{% url 'manage_customers' %}" class="btn btn-sh-outline btn-sm px-3">Back to Customers</a>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        {% include 'dashboard/_nav.html' %}
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="bg-white border rounded-4 shadow-sm p-4 mb-3">
+                    <h5 class="fw-bold mb-3">Edit Account Details</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Email</label>
+                            {{ form.email }}
+                        </div>
+                        <button type="submit" class="btn btn-sh-primary btn-sm px-4">Save Changes</button>
+                    </form>
+                </div>
+
+                <div class="bg-white border rounded-4 shadow-sm p-4">
+                    <h6 class="fw-bold mb-2">Account Status</h6>
+                    <p class="small text-secondary mb-3">
+                        Current status:
+                        {% if customer.is_active %}
+                            <span class="badge text-bg-success">Active</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Inactive</span>
+                        {% endif %}
+                    </p>
+                    <form method="post" action="{% url 'customer_toggle_active' customer.pk %}" onsubmit="return confirm('{% if customer.is_active %}Deactivate{% else %}Reactivate{% endif %} account {{ customer.username|escapejs }}?');">
+                        {% csrf_token %}
+                        {% if customer.is_active %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate Account</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-outline-success btn-sm">Reactivate Account</button>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="sh-pricing-card">
+                    <div class="p-3 border-bottom">
+                        <h5 class="fw-bold mb-0">Booking History ({{ bookings|length }})</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Service</th>
+                                    <th>Date</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in bookings %}
+                                <tr>
+                                    <td><a href="{% url 'booking_manage_detail' booking.pk %}" class="fw-bold text-decoration-none">{{ booking.booking_reference }}</a></td>
+                                    <td>{{ booking.service.name }}</td>
+                                    <td>{{ booking.appointment_date|date:"d M Y" }}</td>
+                                    <td>&#8377;{{ booking.service_price|floatformat:2 }}</td>
+                                    <td><span class="badge text-bg-light border text-secondary">{{ booking.status }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center text-muted py-4">No bookings from this customer yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

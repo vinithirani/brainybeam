@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile | ServiceHub{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <div class="sh-section-eyebrow">Account Settings</div>
+            <h1 class="h2 fw-bold mb-0">Edit Profile</h1>
+        </div>
+        <a href="{% url 'profile' %}" class="btn btn-sh-outline btn-sm px-3">Cancel</a>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ user_form.first_name.id_for_label }}">First Name</label>
+                                {{ user_form.first_name }}
+                                {% for error in user_form.first_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ user_form.last_name.id_for_label }}">Last Name</label>
+                                {{ user_form.last_name }}
+                                {% for error in user_form.last_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-7">
+                                <label class="form-label small fw-semibold" for="{{ user_form.email.id_for_label }}">Email Address</label>
+                                {{ user_form.email }}
+                                {% for error in user_form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-5">
+                                <label class="form-label small fw-semibold" for="{{ profile_form.phone.id_for_label }}">Phone Number</label>
+                                {{ profile_form.phone }}
+                                {% for error in profile_form.phone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="{{ profile_form.address.id_for_label }}">Address</label>
+                                {{ profile_form.address }}
+                                {% for error in profile_form.address.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ profile_form.city.id_for_label }}">City</label>
+                                {{ profile_form.city }}
+                                {% for error in profile_form.city.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ profile_form.pincode.id_for_label }}">PIN Code</label>
+                                {{ profile_form.pincode }}
+                                {% for error in profile_form.pincode.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-sh-primary px-4">Save Changes</button>
+                            <a href="{% url 'profile' %}" class="btn btn-sh-outline px-4">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ payment.transaction_reference }} | ServiceHub{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <div class="sh-section-eyebrow">Payment Receipt</div>
+            <h1 class="h2 fw-bold mb-0">{{ payment.transaction_reference }}</h1>
+        </div>
+        <a href="{% url 'payment_history' %}" class="btn btn-sh-outline btn-sm px-3">Back to Payments</a>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="sh-brand-icon"><i class="bi bi-house-check-fill"></i></span>
+                            <div>
+                                <div class="fw-bold">ServiceHub Receipt</div>
+                                <div class="small text-muted">{{ payment.payment_date|date:"d M Y, h:i A" }}</div>
+                            </div>
+                        </div>
+                        <span class="badge {% if payment.status == 'Paid' %}text-bg-success{% elif payment.status == 'Processing' %}text-bg-info{% elif payment.status == 'Failed' %}text-bg-danger{% elif payment.status == 'Refunded' %}text-bg-dark{% elif payment.status == 'Cancelled' %}text-bg-secondary{% else %}text-bg-warning{% endif %} fs-6 px-3 py-2">
+                            {{ payment.status }}
+                        </span>
+                    </div>
+
+                    <div class="row g-4 small">
+                        <div class="col-sm-6">
+                            <div class="text-muted">Booking Reference</div>
+                            <div class="fw-bold"><a href="{% url 'booking_detail' payment.booking.pk %}" class="text-decoration-none">{{ payment.booking.booking_reference }}</a></div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-muted">Service</div>
+                            <div class="fw-bold">{{ payment.booking.service.name }}</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-muted">Total Amount</div>
+                            <div class="fs-3 fw-bold text-primary">&#8377;{{ payment.amount|floatformat:2 }} <span class="fs-6 text-muted">{{ payment.currency }}</span></div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-muted">Payment Method</div>
+                            <div class="fw-bold">{{ payment.payment_method }}</div>
+                        </div>
+                        {% if payment.verified_at %}
+                        <div class="col-sm-6">
+                            <div class="text-muted">Verified Timestamp</div>
+                            <div class="fw-semibold">{{ payment.verified_at|date:"d M Y, h:i A" }}</div>
+                        </div>
+                        {% endif %}
+                        {% if payment.razorpay_order_id %}
+                        <div class="col-sm-6">
+                            <div class="text-muted">Razorpay Order ID</div>
+                            <div class="fw-semibold text-break">{{ payment.razorpay_order_id }}</div>
+                        </div>
+                        {% endif %}
+                        {% if payment.razorpay_payment_id %}
+                        <div class="col-sm-6">
+                            <div class="text-muted">Razorpay Payment ID</div>
+                            <div class="fw-semibold text-break">{{ payment.razorpay_payment_id }}</div>
+                        </div>
+                        {% endif %}
+                        {% if payment.razorpay_qr_id %}
+                        <div class="col-sm-6">
+                            <div class="text-muted">UPI QR ID</div>
+                            <div class="fw-semibold text-break">{{ payment.razorpay_qr_id }}</div>
+                        </div>
+                        {% endif %}
+                        {% if payment.razorpay_refund_id %}
+                        <div class="col-sm-6">
+                            <div class="text-muted">Razorpay Refund ID</div>
+                            <div class="fw-semibold text-break">{{ payment.razorpay_refund_id }}</div>
+                        </div>
+                        {% endif %}
+                        {% if payment.notes %}
+                        <div class="col-12">
+                            <div class="text-muted">Notes</div>
+                            <div class="fw-semibold">{{ payment.notes }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
+                        {% if payment.status != 'Paid' and payment.status != 'Refunded' and payment.booking.status != 'Cancelled' %}
+                            <a href="{% url 'razorpay_checkout' payment.pk %}" class="btn btn-sh-primary px-4">
+                                <i class="bi bi-lock-fill me-1"></i>Complete Payment
+                            </a>
+                            <form method="post" action="{% url 'check_payment_status' payment.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sh-outline px-4">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Check Payment Status
+                                </button>
+                            </form>
+                        {% endif %}
+                        <a href="{% url 'booking_detail' payment.booking.pk %}" class="btn btn-sh-outline px-4">Back to Booking</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

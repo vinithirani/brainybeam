@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load service_extras %}
+
+{% block title %}Pricing | ServiceHub{% endblock %}
+
+{% block content %}
+
+<section class="sh-page-header">
+    <div class="container">
+        <div class="sh-section-eyebrow">Transparent Rates</div>
+        <h1 class="fw-bold sh-section-title mb-2">Service Pricing</h1>
+        <p class="text-secondary mb-0" style="max-width: 680px;">
+            All prices shown below are pulled live from the ServiceHub database. When you place a booking, the current price is locked onto your order record.
+        </p>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="sh-pricing-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Overview</th>
+                            <th class="text-nowrap">Starting Price</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for service in services %}
+                        <tr>
+                            <td class="text-nowrap">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="sh-hero-mini-icon">
+                                        <i class="bi {{ service.name|service_icon }}"></i>
+                                    </span>
+                                    <span class="fw-bold">{{ service.name }}</span>
+                                </div>
+                            </td>
+                            <td class="text-secondary small" style="max-width: 380px;">
+                                {{ service.description|truncatewords:16 }}
+                            </td>
+                            <td class="fw-bold text-nowrap">&#8377;{{ service.price|floatformat:2 }}</td>
+                            <td>
+                                <span class="badge text-bg-success rounded-pill px-2 py-1">Available</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'service_detail' service.pk %}" class="btn btn-sh-primary btn-sm px-3">
+                                    View &amp; Book
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5">
+                                No services are currently available for pricing display.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="alert alert-light border mt-4 small text-secondary mb-0">
+            <i class="bi bi-info-circle me-1 text-primary"></i>
+            Prices listed are standard starting rates. Final charges may depend on job complexity, spare parts, or additional materials agreed before work begins.
+        </div>
+    </div>
+</section>
+
+{% endblock %}

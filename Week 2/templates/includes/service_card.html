@@ -1,0 +1,43 @@
+{% load service_extras %}
+<div class="col-md-6 col-lg-4">
+    <div class="sh-service-card">
+        <div class="sh-service-media">
+            {% if service.image %}
+                <img src="{{ service.image.url }}" alt="{{ service.name }}">
+            {% else %}
+                <div class="sh-service-placeholder">
+                    <i class="bi {{ service.name|service_icon }}"></i>
+                </div>
+            {% endif %}
+            {% if service.is_available %}
+                <span class="badge text-bg-success position-absolute top-0 end-0 m-3 rounded-pill px-2 py-1">Available</span>
+            {% else %}
+                <span class="badge text-bg-secondary position-absolute top-0 end-0 m-3 rounded-pill px-2 py-1">Unavailable</span>
+            {% endif %}
+        </div>
+
+        <div class="p-4 d-flex flex-column flex-grow-1">
+            <h5 class="fw-bold mb-2">{{ service.name }}</h5>
+            <p class="text-secondary small flex-grow-1 mb-3">{{ service.description|truncatewords:20 }}</p>
+
+            <div class="pt-3 border-top">
+                <div class="d-flex align-items-baseline justify-content-between mb-3">
+                    <span class="small text-muted">Starting at</span>
+                    <span class="sh-service-price">&#8377;{{ service.price|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'service_detail' service.pk %}" class="btn btn-sh-outline btn-sm flex-fill">
+                        View Details
+                    </a>
+                    {% if service.is_available %}
+                        <a href="{% url 'book_service' service.pk %}" class="btn btn-sh-primary btn-sm flex-fill">
+                            Book Now
+                        </a>
+                    {% else %}
+                        <button type="button" class="btn btn-secondary btn-sm flex-fill" disabled>Unavailable</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

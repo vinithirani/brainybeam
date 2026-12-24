@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us | ServiceHub{% endblock %}
+
+{% block content %}
+
+<section class="sh-page-header">
+    <div class="container">
+        <div class="sh-section-eyebrow">Get In Touch</div>
+        <h1 class="fw-bold sh-section-title mb-2">Contact ServiceHub</h1>
+        <p class="text-secondary mb-0" style="max-width: 650px;">
+            Have a question about our home services, pricing, or an appointment? Send us an enquiry and our team will follow up.
+        </p>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <div class="d-flex flex-column gap-3">
+                    <div class="sh-feature-card">
+                        <div class="sh-icon-box"><i class="bi bi-envelope-fill"></i></div>
+                        <h6 class="fw-bold mb-1">Email Support</h6>
+                        <p class="text-secondary small mb-0">support@servicehub.local</p>
+                    </div>
+                    <div class="sh-feature-card">
+                        <div class="sh-icon-box"><i class="bi bi-clock-fill"></i></div>
+                        <h6 class="fw-bold mb-1">Working Hours</h6>
+                        <p class="text-secondary small mb-0">Monday – Sunday: 8:00 AM – 8:00 PM IST</p>
+                    </div>
+                    <div class="sh-feature-card">
+                        <div class="sh-icon-box"><i class="bi bi-geo-alt-fill"></i></div>
+                        <h6 class="fw-bold mb-1">Service Coverage</h6>
+                        <p class="text-secondary small mb-0">Residential and small office appointments across your local service area.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
+                    <h4 class="fw-bold mb-1">Send an Enquiry</h4>
+                    <p class="text-secondary small mb-4">All enquiries are saved securely so our staff can review and reply promptly.</p>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Honeypot field for lightweight spam protection -->
+                        <div style="position: absolute; left: -9999px;" aria-hidden="true">
+                            <label for="{{ form.website.id_for_label }}">Leave blank</label>
+                            {{ form.website }}
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.name.id_for_label }}">Full Name *</label>
+                                {{ form.name }}
+                                {% for error in form.name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.email.id_for_label }}">Email Address *</label>
+                                {{ form.email }}
+                                {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.phone.id_for_label }}">Phone Number</label>
+                                {{ form.phone }}
+                                {% for error in form.phone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold" for="{{ form.subject.id_for_label }}">Subject *</label>
+                                {{ form.subject }}
+                                {% for error in form.subject.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="{{ form.message.id_for_label }}">Message *</label>
+                                {{ form.message }}
+                                {% for error in form.message.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-sh-primary mt-4 px-4 py-2">
+                            <i class="bi bi-send-fill me-2"></i>Submit Enquiry
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

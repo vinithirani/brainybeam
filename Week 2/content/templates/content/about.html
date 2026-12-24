@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us | ServiceHub{% endblock %}
+
+{% block content %}
+
+<section class="sh-page-header">
+    <div class="container">
+        <div class="sh-section-eyebrow">About ServiceHub</div>
+        <h1 class="fw-bold sh-section-title mb-2">Making Home Maintenance Simple &amp; Reliable</h1>
+        <p class="text-secondary mb-0" style="max-width: 680px;">
+            ServiceHub brings everyday home services together in one modern, transparent online booking platform.
+        </p>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <h2 class="fw-bold mb-3">Our Mission</h2>
+                <p class="text-secondary">
+                    Finding dependable help for home cleaning, electrical repairs, plumbing, AC servicing, painting, and appliance repair shouldn't be complicated. ServiceHub replaces guesswork with clear service descriptions, upfront pricing, and organized appointment tracking.
+                </p>
+                <p class="text-secondary mb-4">
+                    Whether you are scheduling routine maintenance or handling an urgent household fix, our goal is to give every customer a clean, secure, and convenient booking experience.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'service_list' %}" class="btn btn-sh-primary">Explore Services</a>
+                    <a href="{% url 'pricing' %}" class="btn btn-sh-outline">View Pricing</a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="sh-feature-card text-center">
+                            <div class="display-6 fw-bold text-primary mb-1">{{ total_services }}</div>
+                            <div class="small fw-semibold text-secondary">Active Services</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="sh-feature-card text-center">
+                            <div class="display-6 fw-bold text-primary mb-1">100%</div>
+                            <div class="small fw-semibold text-secondary">Upfront Pricing</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="sh-feature-card text-center">
+                            <div class="display-6 fw-bold text-primary mb-1">7 Days</div>
+                            <div class="small fw-semibold text-secondary">Service Hours</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="sh-feature-card text-center">
+                            <div class="display-6 fw-bold text-primary mb-1">1 Place</div>
+                            <div class="small fw-semibold text-secondary">Booking Tracking</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sh-section sh-section-soft">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="sh-section-eyebrow">What Guides Us</div>
+            <h2 class="sh-section-title">Core Values</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="sh-feature-card">
+                    <div class="sh-icon-box"><i class="bi bi-eye-fill"></i></div>
+                    <h5 class="fw-bold mb-2">Clarity</h5>
+                    <p class="text-secondary small mb-0">Clear scope, honest pricing, and visible booking statuses at every step.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sh-feature-card">
+                    <div class="sh-icon-box"><i class="bi bi-lock-fill"></i></div>
+                    <h5 class="fw-bold mb-2">Trust &amp; Privacy</h5>
+                    <p class="text-secondary small mb-0">Strong authentication and permission controls keep your personal bookings protected.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sh-feature-card">
+                    <div class="sh-icon-box"><i class="bi bi-hand-thumbs-up-fill"></i></div>
+                    <h5 class="fw-bold mb-2">Convenience</h5>
+                    <p class="text-secondary small mb-0">A responsive interface built to work smoothly on desktop, tablet, and mobile.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment | {{ booking.booking_reference }} | ServiceHub{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <div class="sh-section-eyebrow">Payment &bull; INR</div>
+            <h1 class="h2 fw-bold mb-0">Complete Your Payment</h1>
+        </div>
+        <a href="{% url 'booking_detail' booking.pk %}" class="btn btn-sh-outline btn-sm px-3">
+            <i class="bi bi-arrow-left me-1"></i>Back to Booking
+        </a>
+    </div>
+</section>
+
+<section class="sh-section">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Left: ONLY QR Code Payment & Cash on Service -->
+            <div class="col-lg-8">
+                <div class="row g-4">
+                    <!-- Option 1: UPI QR Code -->
+                    <div class="col-12">
+                        <div class="bg-white border border-primary-subtle rounded-4 shadow-sm p-4 p-md-5">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="sh-hero-mini-icon"><i class="bi bi-qr-code-scan"></i></span>
+                                    <div>
+                                        <h4 class="fw-bold mb-0">Option 1: Pay via UPI QR Code</h4>
+                                        <div class="small text-muted">Scan using Google Pay, PhonePe, Paytm, or BHIM</div>
+                                    </div>
+                                </div>
+                                <span class="badge {% if payment.status == 'Paid' %}text-bg-success{% elif payment.status == 'Processing' %}text-bg-info{% elif payment.status == 'Failed' %}text-bg-danger{% else %}text-bg-warning{% endif %} px-3 py-2">
+                                    {{ payment.status }}
+                                </span>
+                            </div>
+
+                            {% if is_demo_upi %}
+                                <div class="alert alert-warning small py-2 mb-4">
+                                    <i class="bi bi-info-circle me-1"></i><strong>Demo UPI ID Active:</strong> Showing sample UPI ID <code>{{ upi_id }}</code>. Set your real <code>SERVICEHUB_UPI_ID</code> in <code>Week 2/.env</code> before collecting real payments.
+                                </div>
+                            {% endif %}
+
+                            <div class="row align-items-center g-4">
+                                <div class="col-md-5 text-center">
+                                    <div class="p-3 bg-white border rounded-4 shadow-sm d-inline-block">
+                                        <img
+                                            src="{% url 'upi_qr_image' payment.pk %}"
+                                            alt="UPI QR code for {{ booking.booking_reference }} - ₹{{ payment.amount|floatformat:2 }}"
+                                            class="img-fluid"
+                                            style="width: 220px; height: 220px;"
+                                        >
+                                    </div>
+                                    <div class="mt-2">
+                                        <a href="{{ upi_uri }}" class="btn btn-sh-outline btn-sm d-inline-flex d-md-none mt-1">
+                                            <i class="bi bi-phone me-1"></i>Open UPI App
+                                        </a>
+                                    </div>
+                                    <div class="small text-muted mt-2">
+                                        UPI ID: <strong class="text-dark">{{ upi_id }}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-7">
+                                    <div class="p-3 rounded-3 bg-light border mb-3">
+                                        <div class="small text-muted">Scan &amp; Pay Exact Amount</div>
+                                        <div class="fs-2 fw-bold text-primary">&#8377;{{ payment.amount|floatformat:2 }} <span class="fs-6 text-muted">INR</span></div>
+                                        <div class="small text-secondary">
+                                            Booking: <strong>{{ booking.booking_reference }}</strong> &bull;
+                                            Service: <strong>{{ booking.service.name }}</strong>
+                                        </div>
+                                    </div>
+
+                                    <form method="post" action="{% url 'submit_upi_reference' payment.pk %}">
+                                        {% csrf_token %}
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-semibold" for="upi_reference">UPI Reference / UTR Number (optional)</label>
+                                            <input
+                                                type="text"
+                                                name="upi_reference"
+                                                id="upi_reference"
+                                                class="form-control"
+                                                placeholder="Enter 12-digit UTR after paying"
+                                                maxlength="80"
+                                            >
+                                            <div class="form-text small">
+                                                Submitting marks your payment as <strong>Processing</strong> until our staff verifies the UPI transfer.
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn btn-sh-primary w-100 py-2">
+                                            <i class="bi bi-check2-circle me-1"></i>I Have Paid via QR Code
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Option 2: Cash on Service -->
+                    <div class="col-12">
+                        <div class="bg-white border rounded-4 shadow-sm p-4 p-md-5">
+                            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="sh-hero-mini-icon bg-success-subtle text-success"><i class="bi bi-cash-coin"></i></span>
+                                    <div>
+                                        <h4 class="fw-bold mb-1">Option 2: Cash on Service</h4>
+                                        <p class="small text-secondary mb-0">
+                                            Confirm your booking now and pay <strong>&#8377;{{ payment.amount|floatformat:2 }}</strong> directly to the technician after the service is completed.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <form method="post" action="{% url 'select_cash_on_service' payment.pk %}" class="flex-shrink-0" onsubmit="return confirm('Confirm Cash on Service for booking {{ booking.booking_reference }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success btn-lg px-4 fw-semibold">
+                                        <i class="bi bi-cash-stack me-1"></i>Choose Cash Payment
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Order Summary -->
+            <div class="col-lg-4">
+                <div class="bg-white border rounded-4 shadow-sm p-4 sticky-top" style="top: 90px;">
+                    <div class="d-flex align-items-center gap-2 mb-3 pb-3 border-bottom">
+                        <span class="sh-brand-icon" style="width: 32px; height: 32px; font-size: 0.95rem;"><i class="bi bi-house-check-fill"></i></span>
+                        <span class="fw-bold">ServiceHub Summary</span>
+                    </div>
+
+                    <dl class="row small mb-3 g-2">
+                        <dt class="col-5 text-muted">Customer</dt>
+                        <dd class="col-7 fw-semibold text-end mb-0">{{ request.user.get_full_name|default:request.user.username }}</dd>
+
+                        <dt class="col-5 text-muted">Booking Ref</dt>
+                        <dd class="col-7 fw-bold text-primary text-end mb-0">{{ booking.booking_reference }}</dd>
+
+                        <dt class="col-5 text-muted">Payment Ref</dt>
+                        <dd class="col-7 fw-semibold text-end mb-0">{{ payment.transaction_reference }}</dd>
+
+                        <dt class="col-5 text-muted">Service</dt>
+                        <dd class="col-7 fw-semibold text-end mb-0">{{ booking.service.name }}</dd>
+
+                        <dt class="col-5 text-muted">Date &amp; Slot</dt>
+                        <dd class="col-7 text-end mb-0">{{ booking.appointment_date|date:"d M Y" }}<br><span class="text-muted">{{ booking.get_appointment_time_display }}</span></dd>
+
+                        <dt class="col-5 text-muted">Service Price</dt>
+                        <dd class="col-7 fw-semibold text-end mb-0">&#8377;{{ booking.service_price|floatformat:2 }}</dd>
+
+                        <dt class="col-5 text-muted">Status</dt>
+                        <dd class="col-7 text-end mb-0">
+                            <span class="badge {% if payment.status == 'Paid' %}text-bg-success{% elif payment.status == 'Processing' %}text-bg-info{% elif payment.status == 'Failed' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ payment.status }}</span>
+                        </dd>
+                    </dl>
+
+                    <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold">Total Payable</span>
+                        <span class="fs-4 fw-bold text-primary">&#8377;{{ payment.amount|floatformat:2 }}</span>
+                    </div>
+
+                    <form method="post" action="{% url 'check_payment_status' payment.pk %}" class="mb-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sh-outline btn-sm w-100">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Check Payment Status
+                        </button>
+                    </form>
+                    <a href="{% url 'booking_detail' booking.pk %}" class="btn btn-sh-outline btn-sm w-100">
+                        Back to Booking
+                    </a>
+
+                    <div class="small text-muted mt-3">
+                        <i class="bi bi-shield-lock-fill text-success me-1"></i>Amount is locked from your booking in INR. Scanning the QR does not automatically mark payment as Paid.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

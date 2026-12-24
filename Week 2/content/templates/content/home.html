@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% load service_extras %}
+
+{% block title %}ServiceHub | Online Home Service Booking System{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="sh-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="sh-hero-badge mb-3">
+                    <i class="bi bi-patch-check-fill"></i>
+                    <span>Trusted Home Care Professionals</span>
+                </div>
+                <h1 class="display-4 sh-hero-title mb-3">
+                    Reliable Home Services, Booked in Minutes
+                </h1>
+                <p class="lead text-secondary mb-4">
+                    From deep cleaning and electrical repairs to plumbing, AC servicing, painting, and appliances — discover transparent pricing and book verified specialists with ServiceHub.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="{% url 'service_list' %}" class="btn btn-sh-primary btn-lg px-4">
+                        <i class="bi bi-calendar2-check me-2"></i>Book a Service
+                    </a>
+                    <a href="{% url 'pricing' %}" class="btn btn-sh-outline btn-lg px-4">
+                        View Pricing
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap gap-4 text-secondary small fw-semibold">
+                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>{{ total_services }} Active Services</span>
+                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>Upfront Pricing</span>
+                    <span><i class="bi bi-check-circle-fill text-success me-1"></i>Easy Scheduling</span>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="sh-hero-panel">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h6 class="fw-bold mb-0">Quick Browse</h6>
+                        <a href="{% url 'service_list' %}" class="small fw-semibold text-decoration-none">See all &rarr;</a>
+                    </div>
+                    <div class="row g-3">
+                        {% for service in popular_services %}
+                        <div class="col-sm-6">
+                            <a href="{% url 'service_detail' service.pk %}" class="sh-hero-mini-card">
+                                <span class="sh-hero-mini-icon">
+                                    <i class="bi {{ service.name|service_icon }}"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="fw-bold small text-truncate">{{ service.name }}</div>
+                                    <div class="text-muted small">&#8377;{{ service.price|floatformat:2 }}</div>
+                                </div>
+                            </a>
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <p class="text-muted small mb-0">No services are currently available. Please check back soon.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Services -->
+<section class="sh-section">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <div class="sh-section-eyebrow">What We Offer</div>
+                <h2 class="sh-section-title mb-1">Popular Services</h2>
+                <p class="text-secondary mb-0">Browse our live service catalog managed directly from the ServiceHub database.</p>
+            </div>
+            <a href="{% url 'service_list' %}" class="btn btn-sh-outline btn-sm px-3 align-self-start align-self-md-auto">
+                Explore All Services
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for service in popular_services %}
+                {% include 'includes/service_card.html' with service=service %}
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-light border text-center py-4 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>No services are available right now. Add services from the admin panel to display them here.
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="sh-section sh-section-soft">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="sh-section-eyebrow">Simple Process</div>
+            <h2 class="sh-section-title">How ServiceHub Works</h2>
+            <p class="text-secondary mx-auto mb-0" style="max-width: 600px;">
+                Get household issues resolved in three straightforward steps.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="sh-step-card">
+                    <div class="sh-step-number">1</div>
+                    <h5 class="fw-bold mb-2">Choose a Service</h5>
+                    <p class="text-secondary small mb-0">
+                        Explore our dynamic catalog, compare transparent starting prices, and review service details before you decide.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sh-step-card">
+                    <div class="sh-step-number">2</div>
+                    <h5 class="fw-bold mb-2">Pick Date &amp; Time</h5>
+                    <p class="text-secondary small mb-0">
+                        Create your account, select an available appointment slot, add your address and instructions, and submit your booking.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sh-step-card">
+                    <div class="sh-step-number">3</div>
+                    <h5 class="fw-bold mb-2">Track &amp; Relax</h5>
+                    <p class="text-secondary small mb-0">
+                        Track booking progress from Pending to Completed right inside your customer dashboard with full booking history.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose ServiceHub -->
+<section class="sh-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="sh-section-eyebrow">Why ServiceHub</div>
+            <h2 class="sh-section-title">Built for Peace of Mind</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="sh-feature-card">
+                    <div class="sh-icon-box"><i class="bi bi-tag-fill"></i></div>
+                    <h6 class="fw-bold mb-2">Transparent Pricing</h6>
+                    <p class="text-secondary small mb-0">Clear upfront rates stored with every booking so there are no surprise changes later.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="sh-feature-card">
+                    <div class="sh-icon-box"><i class="bi bi-shield-check"></i></div>
+                    <h6 class="fw-bold mb-2">Secure Accounts</h6>
+                    <p class="text-secondary small mb-0">Protected customer accounts ensure your personal details and bookings stay private.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="sh-feature-card">
+                    <div class="sh-icon-box"><i class="bi bi-clock-history"></i></div>
+                    <h6 class="fw-bold mb-2">Live Status Tracking</h6>
+                    <p class="text-secondary small mb-0">Follow every appointment stage clearly from confirmation through completion.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="sh-feature-card">
+                    <div class="sh-icon-box"><i class="bi bi-headset"></i></div>
+                    <h6 class="fw-bold mb-2">Responsive Support</h6>
+                    <p class="text-secondary small mb-0">Questions about a job? Reach our team anytime via our online enquiry form.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Services -->
+{% if featured_services %}
+<section class="sh-section sh-section-soft">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="sh-section-eyebrow">Top Picks</div>
+            <h2 class="sh-section-title">Featured Services</h2>
+            <p class="text-secondary mb-0">Frequently requested services available for quick online review.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for service in featured_services %}
+                {% include 'includes/service_card.html' with service=service %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Sample Testimonials -->
+<section class="sh-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="sh-sample-badge mb-2">Sample Content</span>
+            <h2 class="sh-section-title mt-1">What Customers Say</h2>
+            <p class="text-secondary small mb-0">
+                Sample testimonials displayed as placeholder content until verified customer reviews are added.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="sh-testimonial-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-warning small">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                        </span>
+                        <span class="sh-sample-badge">Sample</span>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        "Finding clear pricing for deep cleaning before booking saved me so much back-and-forth. Very smooth experience."
+                    </p>
+                    <div class="fw-bold small">Aarav Mehta</div>
+                    <div class="text-muted small">Sample Homeowner Review</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="sh-testimonial-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-warning small">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-half"></i>
+                        </span>
+                        <span class="sh-sample-badge">Sample</span>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        "Checking AC repair and electrician options in one place makes maintaining our apartment simple and stress-free."
+                    </p>
+                    <div class="fw-bold small">Priya Sharma</div>
+                    <div class="text-muted small">Sample Customer Review</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="sh-testimonial-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-warning small">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                        </span>
+                        <span class="sh-sample-badge">Sample</span>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        "Clean layout, easy service details, and straightforward scheduling. Great way to keep track of every booking."
+                    </p>
+                    <div class="fw-bold small">Rohan Patel</div>
+                    <div class="text-muted small">Sample Customer Review</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact CTA -->
+<section class="sh-section pt-0">
+    <div class="container">
+        <div class="sh-cta text-center text-lg-start">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h2 class="fw-bold mb-2">Need Help Choosing the Right Service?</h2>
+                    <p class="mb-0 text-white-50">
+                        Browse our complete pricing guide or send our team a quick enquiry and we will be glad to assist.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{% url 'service_list' %}" class="btn btn-light fw-semibold px-4 me-2 mb-2 mb-sm-0">
+                        Browse Services
+                    </a>
+                    <a href="{% url 'contact' %}" class="btn btn-outline-light fw-semibold px-4">
+                        Contact Us
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

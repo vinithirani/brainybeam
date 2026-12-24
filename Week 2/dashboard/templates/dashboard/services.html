@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Services | ServiceHub Admin{% endblock %}
+
+{% block content %}
+<section class="sh-page-header py-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <div class="sh-section-eyebrow">Admin Dashboard</div>
+            <h1 class="h2 fw-bold mb-0">Manage Services</h1>
+        </div>
+        <a href="{% url 'service_create' %}" class="btn btn-sh-primary btn-sm px-3">
+            <i class="bi bi-plus-circle me-1"></i>Add Service
+        </a>
+    </div>
+</section>
+
+<section class="sh-section pt-4">
+    <div class="container">
+        {% include 'dashboard/_nav.html' %}
+
+        <form method="get" class="d-flex gap-2 mb-3" style="max-width: 420px;">
+            <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search services...">
+            <button type="submit" class="btn btn-sh-primary btn-sm px-3">Search</button>
+            {% if query %}<a href="{% url 'manage_services' %}" class="btn btn-sh-outline btn-sm px-3">Clear</a>{% endif %}
+        </form>
+
+        <div class="sh-pricing-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for service in services %}
+                        <tr>
+                            <td class="fw-bold">
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if service.image %}
+                                        <img src="{{ service.image.url }}" alt="{{ service.name }}" class="rounded" style="width: 44px; height: 32px; object-fit: cover;">
+                                    {% endif %}
+                                    <span>{{ service.name }}</span>
+                                </div>
+                            </td>
+                            <td class="fw-semibold">&#8377;{{ service.price|floatformat:2 }}</td>
+                            <td>
+                                {% if service.is_available %}
+                                    <span class="badge text-bg-success">Available</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Unavailable</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ service.created_at|date:"d M Y" }}</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'service_edit' service.pk %}" class="btn btn-sh-outline btn-sm px-3 me-1">Edit</a>
+                                <form method="post" action="{% url 'service_delete' service.pk %}" class="d-inline" onsubmit="return confirm('Delete service {{ service.name|escapejs }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No services found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
